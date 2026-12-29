@@ -24,9 +24,9 @@ O instalador já leva o .NET dentro e não pede administrador.
 
 ## Instalação
 
-O instalador não fica no repositório. [Gere o arquivo](#gerar-o-instalador) e depois:
+Baixe o `DynamicIslandSetup.exe` na [página de versões](https://github.com/Luiz-Henrique-Silva342/dynamic-island/releases) ou [gere o arquivo](#gerar-o-instalador). Depois:
 
-1. Abra `dist\DynamicIslandSetup.exe`. Como ele não tem assinatura digital, o Windows pode mostrar um alerta.
+1. Abra o `DynamicIslandSetup.exe`. Como ele não tem assinatura digital, o Windows pode mostrar um alerta.
 2. Clique em **Instalar**. Se já houver uma versão instalada, o botão será **Atualizar**.
 3. Se a ilha avisar que está sem acesso às notificações, permita em **Configurações > Privacidade e segurança > Notificações** e abra a ilha de novo.
 
