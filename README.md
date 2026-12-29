@@ -117,3 +117,11 @@ O script apaga a pasta `dist` e cria nela o `DynamicIslandSetup.exe`.
 | `tools/NotificationProbe` | Diagnóstico do acesso às notificações |
 
 A versão do app fica em `Directory.Build.props`, e a da extensão, em `extension/manifest.json`.
+
+## Aviso
+
+Este é um projeto independente, sem ligação com a Apple, o WhatsApp, o Google ou a Microsoft. Os nomes citados pertencem aos seus donos.
+
+## Licença
+
+Distribuído sob a [licença MIT](LICENSE).
