@@ -2,6 +2,10 @@
 
 Uma ilha no topo da tela que reúne notificações, música, mensagens não lidas, downloads e outros avisos do Windows. Ela fica pequena quando não há nada novo, cresce quando chega um aviso e abre com um clique.
 
+<p align="center">
+  <img src="docs/ilha-aberta.png" width="520" alt="Ilha aberta com uma música tocando, um download em 62%, um comando em andamento e as mensagens não lidas do WhatsApp e do Gmail">
+</p>
+
 ## O que ela mostra
 
 - **Notificações** de qualquer app que use as notificações do Windows.
@@ -15,6 +19,10 @@ Uma ilha no topo da tela que reúne notificações, música, mensagens não lida
 - **Aparelhos** conectados e desconectados, como fones, teclados e pendrives.
 
 As abas do WhatsApp e do Gmail e os downloads precisam da [extensão do navegador](#extensão-do-navegador).
+
+<p align="center">
+  <img src="docs/ilha-avisos.png" width="520" alt="Ilha pequena com o relógio e 15 não lidas, seguida de três avisos: WhatsApp com 2 não lidas, microfone em uso e fone de ouvido conectado">
+</p>
 
 ## Requisitos
 
@@ -115,6 +123,7 @@ O script apaga a pasta `dist` e cria nela o `DynamicIslandSetup.exe`.
 | `src/DynamicIsland.Bridge` | Ponte entre a extensão e a ilha |
 | `src/DynamicIsland.Cli` | Comando `island` |
 | `src/DynamicIsland.Setup` | Instalador e desinstalador |
+| `docs` | Imagens deste README |
 | `extension` | Extensão do Chrome e do Edge |
 | `tests` | Testes automáticos |
 | `tools/NotificationProbe` | Diagnóstico do acesso às notificações |
