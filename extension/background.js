@@ -1,7 +1,7 @@
 import { listDownloads } from "./downloads.js";
 import { SITES, SiteTracker, pickTab } from "./sites.js";
 
-const HOST = "com.dynamicisland.bridge";
+const HOST = "com.topilha.bridge";
 const RECONNECT_ALARM = "reconnect";
 const REFRESH_DELAY_MS = 200;
 const DOWNLOAD_REFRESH_MS = 1000;
@@ -40,8 +40,8 @@ function showStatus(isConnected) {
   chrome.action.setBadgeText({ text: isConnected ? "" : "!" });
   chrome.action.setTitle({
     title: isConnected
-      ? "Dynamic Island"
-      : "Sem conexão com a Dynamic Island. Rode o instalador da Dynamic Island.",
+      ? "Topilha"
+      : "Sem conexão com a Topilha. Rode o instalador da Topilha.",
   });
 }
 

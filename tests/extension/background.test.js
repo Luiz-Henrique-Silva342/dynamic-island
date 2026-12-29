@@ -42,7 +42,7 @@ const settle = () => delay(300);
 
 test("envia, evita repetir, abre a aba e reconecta", async () => {
   await settle();
-  assert.equal(ports[0].host, "com.dynamicisland.bridge");
+  assert.equal(ports[0].host, "com.topilha.bridge");
   assert.deepEqual(ports[0].sent, [{ sites: [{ id: "whatsapp", unread: 3 }], downloads: [] }]);
 
   chrome.tabs.onUpdated.emit(7, { title: "(3) WhatsApp" });

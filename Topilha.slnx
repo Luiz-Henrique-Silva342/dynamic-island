@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Topilha.App/Topilha.App.csproj" />
+    <Project Path="src/Topilha.Bridge/Topilha.Bridge.csproj" />
+    <Project Path="src/Topilha.Cli/Topilha.Cli.csproj" />
+    <Project Path="src/Topilha.Core/Topilha.Core.csproj" />
+    <Project Path="src/Topilha.Setup/Topilha.Setup.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Topilha.Cli.Tests/Topilha.Cli.Tests.csproj" />
+    <Project Path="tests/Topilha.Core.Tests/Topilha.Core.Tests.csproj" />
+    <Project Path="tests/Topilha.Setup.Tests/Topilha.Setup.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/NotificationProbe/NotificationProbe.csproj" />
+  </Folder>
+</Solution>

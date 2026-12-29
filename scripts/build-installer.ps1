@@ -1,4 +1,4 @@
-﻿# Gera dist\DynamicIslandSetup.exe, com o app, a ponte, o comando "island", a extensão e o .NET dentro.
+﻿# Gera dist\TopilhaSetup.exe, com o app, a ponte, o comando "island", a extensão e o .NET dentro.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $dist = Join-Path $root 'dist'
@@ -15,21 +15,21 @@ if (Test-Path -LiteralPath $dist) { Remove-Item -LiteralPath $dist -Recurse }
 
 # O app por último: ele traz a versão completa de arquivos que os outros têm só em parte, como WindowsBase.dll.
 foreach ($name in 'Bridge', 'Cli', 'App') {
-    Invoke-Dotnet publish "$root\src\DynamicIsland.$name" -c Release -r win-x64 --self-contained -o $files `
+    Invoke-Dotnet publish "$root\src\Topilha.$name" -c Release -r win-x64 --self-contained -o $files `
         -p:DebugType=none -p:SatelliteResourceLanguages=pt-BR
 }
 Copy-Item "$root\extension" "$files\extension" -Recurse
 
 # O mesmo programa sem o pacote é o desinstalador.
-$setup = "$root\src\DynamicIsland.Setup"
+$setup = "$root\src\Topilha.Setup"
 Invoke-Dotnet build $setup -c Release -o "$dist\uninstaller" -p:DebugType=none
-Copy-Item "$dist\uninstaller\DynamicIslandSetup.exe" "$files\Uninstall.exe"
+Copy-Item "$dist\uninstaller\TopilhaSetup.exe" "$files\Uninstall.exe"
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::CreateFromDirectory($files, $payload)
 Invoke-Dotnet build $setup -c Release -o "$dist\installer" -p:DebugType=none "-p:Payload=$payload"
-Move-Item "$dist\installer\DynamicIslandSetup.exe" $dist
+Move-Item "$dist\installer\TopilhaSetup.exe" $dist
 Remove-Item "$dist\uninstaller", "$dist\installer", $files, $payload -Recurse
 
-$result = Get-Item "$dist\DynamicIslandSetup.exe"
+$result = Get-Item "$dist\TopilhaSetup.exe"
 Write-Host ("Instalador pronto: {0} ({1:0} MB)" -f $result.FullName, ($result.Length / 1MB))

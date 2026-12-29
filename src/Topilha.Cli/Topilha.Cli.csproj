@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>island</AssemblyName>
+    <RootNamespace>Topilha.Cli</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Topilha.Cli.Tests" />
+    <ProjectReference Include="..\Topilha.Core\Topilha.Core.csproj" />
+  </ItemGroup>
+</Project>

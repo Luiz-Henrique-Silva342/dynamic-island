@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <AssemblyName>Topilha</AssemblyName>
+    <RootNamespace>Topilha.App</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>island.ico</ApplicationIcon>
+    <!-- WPF0001: o tema claro/escuro do Windows no WPF ainda é marcado como experimental. -->
+    <!-- O DPI é declarado no manifesto porque o app é WPF; o WinForms só fornece o ícone da bandeja. -->
+    <NoWarn>$(NoWarn);WFO0003;WPF0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="island.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Topilha.Core\Topilha.Core.csproj" />
+  </ItemGroup>
+</Project>
