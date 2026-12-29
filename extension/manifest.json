@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Dynamic Island",
+  "version": "0.2.0",
+  "description": "Envia à Dynamic Island deste PC o número de mensagens não lidas do WhatsApp e do Gmail e o andamento dos downloads.",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwKmfak/VNjv9Z5lJK0ClWz806iVehcftL+JGKd0Wkm9GzofusazTlynkV9EuEYGbLFaoscOx9h+fQ1Y0SemsLq/bkSHdKFKjtGYMv71w45a4GyZIiik9cLbMK0nvWzVyH2lcDdq/Ef9p8kx1i91AVi4vCM7ZkHe3Eq/p+gZkzGAreqrrq8mmo58kKviFteXPfcGMrCNDUtRH8692B/YueAEEuSe37v1Q3kudzn1yMf2rhbLVcQqNh/e9fw1xzVp1O4B/ZfpL4PM945FB592y1K6uHZVIUipEUBpTa//wkCvH8u3B++1HqDG/qTfuWp8AKANdcUMT+CtFSE0pLUlL2QIDAQAB",
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {},
+  "permissions": [
+    "nativeMessaging",
+    "alarms",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://web.whatsapp.com/*",
+    "https://mail.google.com/*"
+  ]
+}
