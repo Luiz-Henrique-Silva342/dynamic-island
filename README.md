@@ -1,0 +1,119 @@
+# Dynamic Island para Windows
+
+Uma ilha no topo da tela que reúne notificações, música, mensagens não lidas, downloads e outros avisos do Windows. Ela fica pequena quando não há nada novo, cresce quando chega um aviso e abre com um clique.
+
+## O que ela mostra
+
+- **Notificações** de qualquer app que use as notificações do Windows.
+- **Música e vídeo**, com botões de pausar, avançar e voltar.
+- **WhatsApp e Gmail**: número de mensagens não lidas das abas abertas no navegador.
+- **Downloads do navegador**, com o andamento.
+- **Comandos do terminal** iniciados com `island run`, com aviso ao terminar.
+- **Impressões** em andamento.
+- **Microfone e câmera**: qual app está usando cada um.
+- **Aparelhos** conectados e desconectados, como fones, teclados e pendrives.
+
+WhatsApp, Gmail e downloads precisam da [extensão do navegador](#extensão-do-navegador).
+
+## Requisitos
+
+- Windows 10 (versão 2004 ou mais nova) ou Windows 11, de 64 bits.
+- Chrome ou Edge, versão 116 ou mais nova, só para a extensão.
+
+O instalador já leva o .NET dentro e não pede administrador.
+
+## Instalação
+
+O instalador não fica no repositório. [Gere o arquivo](#gerar-o-instalador) e depois:
+
+1. Abra `dist\DynamicIslandSetup.exe`. Como ele não tem assinatura digital, o Windows pode mostrar um alerta.
+2. Clique em **Instalar**. Se já houver uma versão instalada, o botão será **Atualizar**.
+3. Se a ilha avisar que está sem acesso às notificações, permita em **Configurações > Privacidade e segurança > Notificações** e abra a ilha de novo.
+
+Para remover, use **Configurações > Aplicativos** no Windows. Suas preferências são mantidas, caso queira instalar de novo.
+
+### Extensão do navegador
+
+1. Abra `chrome://extensions` ou `edge://extensions` e ligue o **Modo do desenvolvedor**.
+2. Clique em **Carregar sem compactação** e escolha a pasta `%LOCALAPPDATA%\Programs\DynamicIsland\extension`.
+
+Um `!` no ícone da extensão indica que ela não conseguiu se conectar. Nesse caso, rode o instalador de novo.
+
+## Como usar
+
+- **Abrir ou recolher:** clique na ilha.
+- **Mudar de lugar:** arraste com o mouse.
+- **Tela cheia:** a ilha se esconde sozinha em jogos e vídeos.
+- **Configurações:** clique com o botão direito no ícone perto do relógio do Windows. Ali também ficam o modo silencioso, a opção de ocultar a ilha e a de voltar ao centro da tela.
+
+Nas configurações você escolhe o que a ilha mostra e, para cada app, se as notificações aparecem normalmente, com prioridade ou não aparecem.
+
+### Acompanhar um comando
+
+Coloque `island run --` antes do comando:
+
+```powershell
+island run -- npm run build
+```
+
+O comando roda no mesmo terminal e mantém o próprio código de saída. Comandos internos do PowerShell precisam ser chamados por ele:
+
+```powershell
+island run -- powershell -Command "Start-Sleep 5"
+```
+
+## Privacidade
+
+- O app não tem servidor nem envia dados pela internet.
+- A extensão passa para a ilha só o número de não lidas e, dos downloads, o nome do arquivo, o tamanho e a situação. Títulos das abas, e-mails e endereços das páginas não saem do navegador. Downloads em janela anônima são ignorados.
+- O microfone e a câmera nunca são abertos. A ilha apenas consulta o registro de uso do Windows.
+- O conteúdo das notificações não é gravado. As preferências e o registro de erros ficam em `%LOCALAPPDATA%\DynamicIsland`.
+
+## Limitações
+
+- Apps que desenham os próprios avisos, sem usar as notificações do Windows, não aparecem na ilha.
+- Notificações que o app retira em menos de cerca de 1 segundo podem passar despercebidas.
+- WhatsApp e Gmail são os únicos sites aceitos, e precisam estar abertos em uma aba.
+
+## Desenvolvimento
+
+É preciso ter o [SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0). O [Node.js](https://nodejs.org) é usado só nos testes da extensão.
+
+Feche a ilha instalada antes de rodar o app pelo código, porque só uma pode ficar aberta por vez:
+
+```powershell
+dotnet run --project src/DynamicIsland.App
+```
+
+### Testes
+
+```powershell
+dotnet test DynamicIsland.slnx
+```
+
+```powershell
+node --test "tests/extension/*.test.js"
+```
+
+### Gerar o instalador
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
+```
+
+O script apaga a pasta `dist` e cria nela o `DynamicIslandSetup.exe`.
+
+### Organização
+
+| Pasta | Conteúdo |
+| --- | --- |
+| `src/DynamicIsland.App` | A ilha, as configurações e a leitura dos dados do Windows |
+| `src/DynamicIsland.Core` | Regras e estados, sem interface |
+| `src/DynamicIsland.Bridge` | Ponte entre a extensão e a ilha |
+| `src/DynamicIsland.Cli` | Comando `island` |
+| `src/DynamicIsland.Setup` | Instalador e desinstalador |
+| `extension` | Extensão do Chrome e do Edge |
+| `tests` | Testes automáticos |
+| `tools/NotificationProbe` | Diagnóstico do acesso às notificações |
+
+A versão do app fica em `Directory.Build.props`, e a da extensão, em `extension/manifest.json`.
