@@ -22,6 +22,7 @@ public enum IslandContent
 /// <param name="Glyph">Caractere da fonte Segoe Fluent Icons, usado quando o app não tem ícone.</param>
 /// <param name="AppId">Identificador do app no Windows (AUMID); vazio se não houver app para abrir.</param>
 /// <param name="DownloadId">Download que o botão do aviso mostra na pasta; vazio nos outros avisos.</param>
+/// <param name="Window">Janela que o botão do aviso traz para a frente; zero para abrir pelo app.</param>
 /// <param name="IsKept">Só existe na ilha: se ela estiver oculta, o aviso espera em vez de se perder.</param>
 public sealed record IslandNotice(
     string Title,
@@ -31,7 +32,8 @@ public sealed record IslandNotice(
     string AppId = "",
     bool IsPriority = false,
     string DownloadId = "",
-    bool IsKept = false);
+    bool IsKept = false,
+    nint Window = 0);
 
 /// <summary>
 /// Estado imutável da ilha. Cada evento devolve um novo estado, e o relógio

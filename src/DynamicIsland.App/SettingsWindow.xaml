@@ -32,6 +32,7 @@
             <CheckBox Content="Impressões" IsChecked="{Binding ShowPrints}" />
             <CheckBox Content="Microfone e câmera em uso" IsChecked="{Binding ShowSensors}" />
             <CheckBox Content="Aparelhos conectados e desconectados" IsChecked="{Binding ShowDevices}" />
+            <CheckBox Content="Apps com não lidas ou piscando na barra de tarefas" IsChecked="{Binding ShowAttention}" />
 
             <TextBlock Style="{StaticResource Heading}" Text="Notificações por app" />
             <TextBlock Style="{StaticResource Hint}"

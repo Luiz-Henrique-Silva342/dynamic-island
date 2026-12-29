@@ -20,6 +20,7 @@ public partial class App : Application
     private MediaService? _media;
     private SiteService? _sites;
     private DeviceService? _devices;
+    private AttentionService? _attention;
     private TrayIcon? _tray;
     private SettingsWindow? _settingsWindow;
     private (MediaSnapshot? Snapshot, ImageSource? Art) _currentMedia;
@@ -81,6 +82,15 @@ public partial class App : Application
         };
         island.OpenSiteRequested += id => _ = sites.OpenAsync(id);
 
+        var attention = _attention = new AttentionService(
+            id => _settings.RuleFor(id),
+            id => _settings.ShowAttention && _settings.ShouldShow(id),
+            name => ListApps().Find(item => item.App.Name == name).Id,
+            new BadgeStore(BadgeStore.DefaultPath));
+        attention.Noticed += island.ShowNotice;
+        attention.BadgesRead += sites.UpdateDesktop;
+        _notifications.Received += attention.Toasted;
+
         var jobs = new JobService(Dispatcher);
         jobs.Changed += current =>
         {
@@ -116,6 +126,7 @@ public partial class App : Application
         _ = RunSitesAsync(island, sites);
         _ = RunJobsAsync(island, jobs);
         _ = sensors.RunAsync(_stopping.Token);
+        _ = RunAttentionAsync(island, attention);
         StartDevices(island);
     }
 
@@ -124,6 +135,7 @@ public partial class App : Application
         _stopping.Cancel();
         _media?.Dispose();
         _devices?.Dispose();
+        _attention?.Dispose();
         _tray?.Dispose();
         _singleInstance?.Dispose();
         _exitSignal?.Dispose();
@@ -181,6 +193,22 @@ public partial class App : Application
         catch (Exception ex)
         {
             ReportFailure(island, "Os trabalhos não estão disponíveis", ex);
+        }
+    }
+
+    private async Task RunAttentionAsync(IslandWindow island, AttentionService attention)
+    {
+        try
+        {
+            await attention.RunAsync(_stopping.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // A ilha está fechando.
+        }
+        catch (Exception ex)
+        {
+            ReportFailure(island, "Os avisos da barra de tarefas não estão disponíveis", ex);
         }
     }
 
@@ -281,7 +309,7 @@ public partial class App : Application
     private List<(string Id, AppPreference App)> ListApps()
     {
         var apps = _settings.Apps.ToDictionary();
-        foreach (var (id, name) in _notifications!.SeenApps)
+        foreach (var (id, name) in _attention!.SeenApps.Concat(_notifications!.SeenApps))
         {
             apps[id] = new AppPreference(name, _settings.RuleFor(id));
         }
@@ -299,7 +327,7 @@ public partial class App : Application
             return;
         }
 
-        if (!AppLauncher.TryOpen(notice.AppId))
+        if (!(notice.Window != 0 ? NativeMethods.Activate(notice.Window) : AppLauncher.TryOpen(notice.AppId)))
         {
             _island!.ShowNotice(new IslandNotice(
                 $"Não foi possível abrir {notice.AppName}", "Abra pelo menu Iniciar.", Glyphs.Warning));

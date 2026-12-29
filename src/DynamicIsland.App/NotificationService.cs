@@ -23,6 +23,9 @@ internal sealed class NotificationService(Func<string, AppRule> ruleFor, Func<st
 
     public event Action<IslandNotice, ImageSource?>? Arrived;
 
+    /// <summary>Chegou uma notificação deste app, mesmo que a ilha não vá mostrá-la.</summary>
+    public event Action<string>? Received;
+
     /// <summary>Nome de cada app que já notificou, por identificador.</summary>
     public IReadOnlyDictionary<string, string> SeenApps => _seenApps;
 
@@ -94,6 +97,7 @@ internal sealed class NotificationService(Func<string, AppRule> ruleFor, Func<st
     private async Task AnnounceAsync(UserNotification item)
     {
         var (appId, appName, info) = AppOf(item);
+        Received?.Invoke(appName);
         if (!shouldShow(appId))
         {
             return;

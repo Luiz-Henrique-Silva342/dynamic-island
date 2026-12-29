@@ -5,15 +5,16 @@ Uma ilha no topo da tela que reúne notificações, música, mensagens não lida
 ## O que ela mostra
 
 - **Notificações** de qualquer app que use as notificações do Windows.
+- **Apps que não mandam notificação ao Windows**: a ilha avisa quando o contador de não lidas sobe ou quando o app pisca na barra de tarefas.
 - **Música e vídeo**, com botões de pausar, avançar e voltar.
-- **WhatsApp e Gmail**: número de mensagens não lidas das abas abertas no navegador.
+- **WhatsApp e Gmail**: número de mensagens não lidas das abas abertas no navegador e do WhatsApp instalado no PC.
 - **Downloads do navegador**, com o andamento.
 - **Comandos do terminal** iniciados com `island run`, com aviso ao terminar.
 - **Impressões** em andamento.
 - **Microfone e câmera**: qual app está usando cada um.
 - **Aparelhos** conectados e desconectados, como fones, teclados e pendrives.
 
-WhatsApp, Gmail e downloads precisam da [extensão do navegador](#extensão-do-navegador).
+As abas do WhatsApp e do Gmail e os downloads precisam da [extensão do navegador](#extensão-do-navegador).
 
 ## Requisitos
 
@@ -67,11 +68,13 @@ island run -- powershell -Command "Start-Sleep 5"
 - O app não tem servidor nem envia dados pela internet.
 - A extensão passa para a ilha só o número de não lidas e, dos downloads, o nome do arquivo, o tamanho e a situação. Títulos das abas, e-mails e endereços das páginas não saem do navegador. Downloads em janela anônima são ignorados.
 - O microfone e a câmera nunca são abertos. A ilha apenas consulta o registro de uso do Windows.
+- Os contadores de não lidas vêm do banco de notificações do Windows, aberto só para leitura. Dali a ilha lê apenas os números, nunca as mensagens.
 - O conteúdo das notificações não é gravado. As preferências e o registro de erros ficam em `%LOCALAPPDATA%\DynamicIsland`.
 
 ## Limitações
 
-- Apps que desenham os próprios avisos, sem usar as notificações do Windows, não aparecem na ilha.
+- Quando o app não usa as notificações do Windows, a ilha mostra só o nome dele e o número de não lidas, sem o texto da mensagem. Se ele também não tiver contador nem piscar na barra de tarefas, nada aparece.
+- O contador de não lidas depende de um recurso interno do Windows, que pode mudar em uma atualização.
 - Notificações que o app retira em menos de cerca de 1 segundo podem passar despercebidas.
 - WhatsApp e Gmail são os únicos sites aceitos, e precisam estar abertos em uma aba.
 

@@ -12,9 +12,14 @@ namespace DynamicIsland.App;
 /// </summary>
 internal sealed class SiteService
 {
+    // O WhatsApp instalado no PC entra como mais um navegador; os de verdade começam em 1.
+    private const int DesktopConnection = 0;
+    private const string WhatsAppDesktop = "5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App";
+
     private readonly SiteBoard _board = new();
     private readonly Dictionary<int, Stream> _connections = [];
     private int _lastConnection;
+    private int? _desktopUnread;
 
     public event Action<ImmutableList<SiteStatus>>? Changed;
 
@@ -24,11 +29,42 @@ internal sealed class SiteService
     public Task RunAsync(CancellationToken cancellationToken) =>
         PipeListener.RunAsync(SiteProtocol.PipeName, PipeDirection.InOut, ServeAsync, cancellationToken);
 
-    /// <summary>Pede ao navegador que mostre a aba do site.</summary>
-    public Task OpenAsync(string siteId) =>
-        _board.ConnectionFor(siteId) is { } connection
-            ? SendAsync(connection, SiteProtocol.OpenCommand(siteId))
-            : Task.CompletedTask;
+    /// <summary>Atualiza o WhatsApp instalado no PC com o contador da barra de tarefas.</summary>
+    public void UpdateDesktop(IReadOnlyDictionary<string, int> badges)
+    {
+        int? unread = badges.TryGetValue(WhatsAppDesktop, out var count) ? count : null;
+        if (unread == _desktopUnread)
+        {
+            return;
+        }
+
+        _desktopUnread = unread;
+        if (unread is { } value)
+        {
+            _board.Update(DesktopConnection, [new SiteStatus(Site.All.Single(site => site.Id == "whatsapp"), value)]);
+        }
+        else
+        {
+            _board.Remove(DesktopConnection);
+        }
+
+        Changed?.Invoke(_board.Merged());
+    }
+
+    /// <summary>Mostra a aba do site no navegador ou, se as mensagens estiverem nele, o app do PC.</summary>
+    public Task OpenAsync(string siteId)
+    {
+        switch (_board.ConnectionFor(siteId))
+        {
+            case DesktopConnection:
+                AppLauncher.TryOpen(WhatsAppDesktop);
+                return Task.CompletedTask;
+            case { } connection:
+                return SendAsync(connection, SiteProtocol.OpenCommand(siteId));
+            default:
+                return Task.CompletedTask;
+        }
+    }
 
     /// <summary>Pede ao navegador que mostre o arquivo baixado na pasta.</summary>
     public Task ShowDownloadAsync(int connection, int downloadId) =>

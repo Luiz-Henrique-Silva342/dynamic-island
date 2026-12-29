@@ -25,6 +25,7 @@ public sealed record IslandSettings
     public bool ShowPrints { get; init; } = true;
     public bool ShowSensors { get; init; } = true;
     public bool ShowDevices { get; init; } = true;
+    public bool ShowAttention { get; init; } = true;
 
     /// <summary>Nulo até a pessoa arrastar a ilha.</summary>
     public IslandPosition? Position { get; init; }

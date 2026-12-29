@@ -81,6 +81,12 @@ public sealed class SettingsView(
         set => change(read() with { ShowDevices = value });
     }
 
+    public bool ShowAttention
+    {
+        get => read().ShowAttention;
+        set => change(read() with { ShowAttention = value });
+    }
+
     public IReadOnlyList<AppRuleView> Apps { get; private set; } = [];
 
     public bool HasNoApps => Apps.Count == 0;
@@ -102,7 +108,7 @@ public sealed class SettingsView(
         [
             nameof(StartsWithWindows), nameof(SilentMode), nameof(ShowMedia), nameof(ShowSites),
             nameof(ShowDownloads), nameof(ShowCommands), nameof(ShowPrints),
-            nameof(ShowSensors), nameof(ShowDevices),
+            nameof(ShowSensors), nameof(ShowDevices), nameof(ShowAttention),
         ];
         foreach (var option in options)
         {

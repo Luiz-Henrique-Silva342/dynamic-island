@@ -18,6 +18,8 @@ internal static partial class NativeMethods
     private const uint SwpNoSize = 0x0001;
     private const uint SwpNoZOrder = 0x0004;
     private const uint SwpNoActivate = 0x0010;
+    private const int SwRestore = 9;
+    private const uint ProcessQueryLimitedInformation = 0x1000;
     private const uint AsfwAny = uint.MaxValue;
     private const int QunsRunningD3dFullScreen = 3;
 
@@ -64,6 +66,69 @@ internal static partial class NativeMethods
     {
         info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
         return GetMonitorInfo(monitor, ref info);
+    }
+
+    /// <summary>Traz a janela para a frente, restaurando-a se estiver minimizada.</summary>
+    /// <returns>Falso se a janela já fechou.</returns>
+    public static bool Activate(nint window)
+    {
+        if (!IsWindow(window))
+        {
+            return false;
+        }
+
+        if (IsIconic(window))
+        {
+            ShowWindow(window, SwRestore);
+        }
+
+        SetForegroundWindow(window);
+        return true;
+    }
+
+    /// <summary>Pede os recados da barra de tarefas, como o de um botão piscando.</summary>
+    /// <returns>O número da mensagem que a janela vai receber.</returns>
+    public static uint ListenToShell(nint window)
+    {
+        if (!RegisterShellHookWindow(window))
+        {
+            throw new InvalidOperationException("O Windows não deixou acompanhar a barra de tarefas.");
+        }
+
+        return RegisterWindowMessage("SHELLHOOK");
+    }
+
+    public static int ProcessIdOf(nint window)
+    {
+        _ = GetWindowThreadProcessId(window, out var processId);
+        return processId;
+    }
+
+    /// <returns>O programa e, nos apps empacotados, o identificador; nulo se o acesso for negado.</returns>
+    public static unsafe (string Path, string AppId)? DescribeProcess(int processId)
+    {
+        const int Capacity = 1024;
+        var process = OpenProcess(ProcessQueryLimitedInformation, false, processId);
+        if (process == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            var buffer = stackalloc char[Capacity];
+            var length = Capacity;
+            var path = QueryFullProcessImageName(process, 0, buffer, ref length) ? new string(buffer, 0, length) : "";
+
+            // Aqui o tamanho inclui o zero do fim.
+            length = Capacity;
+            var appId = GetApplicationUserModelId(process, ref length, buffer) == 0 ? new string(buffer, 0, length - 1) : "";
+            return (path, appId);
+        }
+        finally
+        {
+            CloseHandle(process);
+        }
     }
 
     public static void AllowAnyProcessToTakeForeground() => AllowSetForegroundWindow(AsfwAny);
@@ -136,6 +201,42 @@ internal static partial class NativeMethods
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool AllowSetForegroundWindow(uint processId);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsWindow(nint window);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool ShowWindow(nint window, int command);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetForegroundWindow(nint window);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool RegisterShellHookWindow(nint window);
+
+    [LibraryImport("user32.dll", EntryPoint = "RegisterWindowMessageW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial uint RegisterWindowMessage(string name);
+
+    [LibraryImport("user32.dll")]
+    private static partial uint GetWindowThreadProcessId(nint window, out int processId);
+
+    [LibraryImport("kernel32.dll")]
+    private static partial nint OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inherit, int processId);
+
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool CloseHandle(nint handle);
+
+    [LibraryImport("kernel32.dll", EntryPoint = "QueryFullProcessImageNameW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static unsafe partial bool QueryFullProcessImageName(nint process, uint flags, char* path, ref int length);
+
+    [LibraryImport("kernel32.dll")]
+    private static unsafe partial int GetApplicationUserModelId(nint process, ref int length, char* appId);
 
     [LibraryImport("shell32.dll")]
     private static partial int SHQueryUserNotificationState(out int state);
