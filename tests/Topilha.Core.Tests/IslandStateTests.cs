@@ -157,7 +157,11 @@ public sealed class IslandStateTests
         var paused = playing.MediaChanged(Media with { IsPlaying = false });
 
         Assert.Equal(IslandContent.Media, playing.Content);
-        Assert.Equal(IslandContent.Clock, paused.Content);
+        Assert.Equal(IslandContent.Media, paused.Content);
+        Assert.Equal(IslandContent.Media, paused.PointerEntered().Content);
+        Assert.Equal(
+            IslandContent.Clock,
+            playing.MediaChanged(Media with { IsPlaying = false, CanTogglePlayback = false }).Content);
         Assert.Equal(IslandContent.Media, paused.Toggled().Content);
         Assert.Equal(IslandContent.Clock, paused.MediaChanged(null).Toggled().Content);
     }

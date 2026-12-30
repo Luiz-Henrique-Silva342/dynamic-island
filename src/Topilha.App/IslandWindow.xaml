@@ -83,6 +83,26 @@
                         <TextBlock x:Name="CompactArtGlyph" Style="{StaticResource Symbol}" Text="&#xE8D6;" FontSize="11" />
                     </Border>
                     <Border x:Name="CompactArt" CornerRadius="6" />
+                    <!-- Pausada, a capa vira o botão de tocar; a área de clique vai além dela, até a borda da pílula. -->
+                    <Button x:Name="CompactResume" Visibility="Collapsed" Focusable="False" Foreground="#F5F5F7"
+                            Width="40" Height="30" Margin="-6,-5,-14,-5"
+                            AutomationProperties.Name="Reproduzir" Click="OnResumeClicked">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Grid Background="Transparent">
+                                    <Border x:Name="Shade" Width="20" Height="20" Margin="6,0,0,0" HorizontalAlignment="Left"
+                                            CornerRadius="6" Background="#99000000">
+                                        <TextBlock Style="{StaticResource Symbol}" Text="&#xE768;" FontSize="11" />
+                                    </Border>
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Shade" Property="Background" Value="#CC000000" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
                 </Grid>
                 <TextBlock x:Name="CompactPlaying" Style="{StaticResource Symbol}" Text="&#xE768;" FontSize="10" Foreground="#30D158"
                            HorizontalAlignment="Right" Margin="0,0,14,0" />

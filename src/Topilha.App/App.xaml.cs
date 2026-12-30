@@ -71,6 +71,7 @@ public partial class App : Application
             ShowContent();
         };
         island.TogglePlaybackRequested += () => _ = media.TogglePlaybackAsync();
+        island.ResumeRequested += () => _ = media.ResumeAsync();
         island.NextRequested += () => _ = media.NextAsync();
         island.PreviousRequested += () => _ = media.PreviousAsync();
 

@@ -67,6 +67,7 @@ public partial class IslandWindow : Window
 
     /// <summary>A pessoa arrastou a ilha para outro lugar.</summary>
     public event Action<IslandPosition>? PositionChanged;
+    public event Action? ResumeRequested;
     public event Action? NextRequested;
     public event Action? PreviousRequested;
 
@@ -203,6 +204,8 @@ public partial class IslandWindow : Window
     }
 
     private void OnPlaybackClicked(object sender, RoutedEventArgs e) => TogglePlaybackRequested?.Invoke();
+
+    private void OnResumeClicked(object sender, RoutedEventArgs e) => ResumeRequested?.Invoke();
 
     private void OnNextClicked(object sender, RoutedEventArgs e) => NextRequested?.Invoke();
 
@@ -374,6 +377,8 @@ public partial class IslandWindow : Window
             MediaArtist.Text = media.Artist;
             PlaybackGlyph.Text = media.IsPlaying ? Glyphs.Pause : Glyphs.Play;
             AutomationProperties.SetName(PlaybackButton, media.IsPlaying ? "Pausar" : "Reproduzir");
+            CompactResume.Visibility = media.IsPlaying ? Visibility.Collapsed : Visibility.Visible;
+            CompactPlaying.Visibility = media.IsPlaying ? Visibility.Visible : Visibility.Hidden;
             PlaybackButton.IsEnabled = media.CanTogglePlayback;
             PreviousButton.IsEnabled = media.CanGoPrevious;
             NextButton.IsEnabled = media.CanGoNext;

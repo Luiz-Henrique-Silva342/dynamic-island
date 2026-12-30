@@ -10,7 +10,7 @@ Uma ilha no topo da tela que reúne notificações, música, mensagens não lida
 
 - **Notificações** de qualquer app que use as notificações do Windows.
 - **Apps que não mandam notificação ao Windows**: a ilha avisa quando o contador de não lidas sobe ou quando o app pisca na barra de tarefas.
-- **Música e vídeo**, com botões de pausar, avançar e voltar.
+- **Música e vídeo**, com botões de pausar, avançar e voltar. Pausada, a música continua na ilha pequena: clique na capa para tocar de novo.
 - **WhatsApp e Gmail**: número de mensagens não lidas das abas abertas no navegador e do WhatsApp instalado no PC.
 - **Downloads do navegador**, com o andamento.
 - **Comandos do terminal** iniciados com `island run`, com aviso ao terminar.

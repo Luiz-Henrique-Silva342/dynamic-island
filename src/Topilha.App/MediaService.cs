@@ -17,6 +17,7 @@ internal sealed class MediaService(Dispatcher dispatcher) : IDisposable
     private GlobalSystemMediaTransportControlsSession? _session;
     private (string Title, string Artist)? _track;
     private ImageSource? _art;
+    private MediaSnapshot? _lastSnapshot;
     private int _trackVersion;
     private bool _isDisposed;
 
@@ -35,6 +36,9 @@ internal sealed class MediaService(Dispatcher dispatcher) : IDisposable
     }
 
     public Task TogglePlaybackAsync() => SendAsync(session => session.TryTogglePlayPauseAsync().AsTask());
+
+    /// <summary>Só toca: clicar duas vezes seguidas não pode pausar de novo.</summary>
+    public Task ResumeAsync() => SendAsync(session => session.TryPlayAsync().AsTask());
 
     public Task NextAsync() => SendAsync(session => session.TrySkipNextAsync().AsTask());
 
@@ -100,6 +104,7 @@ internal sealed class MediaService(Dispatcher dispatcher) : IDisposable
         _session = null;
         _track = null;
         _art = null;
+        _lastSnapshot = null;
         if (session is null)
         {
             return;
@@ -155,7 +160,8 @@ internal sealed class MediaService(Dispatcher dispatcher) : IDisposable
     {
         if (!_isDisposed)
         {
-            Changed?.Invoke(CreateSnapshot(), _art);
+            _lastSnapshot = CreateSnapshot();
+            Changed?.Invoke(_lastSnapshot, _art);
         }
     }
 
@@ -168,7 +174,13 @@ internal sealed class MediaService(Dispatcher dispatcher) : IDisposable
 
         try
         {
+            // Apesar da assinatura, o Windows às vezes devolve nulo por um instante, sem a mídia ter acabado.
             var playback = session.GetPlaybackInfo();
+            if (playback is null)
+            {
+                return _lastSnapshot;
+            }
+
             if (playback.PlaybackStatus is GlobalSystemMediaTransportControlsSessionPlaybackStatus.Closed
                 or GlobalSystemMediaTransportControlsSessionPlaybackStatus.Stopped)
             {
@@ -176,6 +188,11 @@ internal sealed class MediaService(Dispatcher dispatcher) : IDisposable
             }
 
             var timeline = session.GetTimelineProperties();
+            if (timeline is null || playback.Controls is null)
+            {
+                return _lastSnapshot;
+            }
+
             var controls = playback.Controls;
             return new MediaSnapshot(
                 Title: string.IsNullOrWhiteSpace(track.Title) ? "Mídia em reprodução" : track.Title,

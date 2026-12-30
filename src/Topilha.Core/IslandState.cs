@@ -80,7 +80,8 @@ public sealed record IslandState
         IslandMode.Notice => IslandContent.Notice,
         IslandMode.Expanded when Notice is not null => IslandContent.Notice,
         IslandMode.Expanded when Media is not null => IslandContent.Media,
-        IslandMode.Compact or IslandMode.Hover when Media is { IsPlaying: true } => IslandContent.Media,
+        // Pausada, a mídia continua à vista para poder ser retomada pela ilha.
+        IslandMode.Compact or IslandMode.Hover when Media is { IsPlaying: true } or { CanTogglePlayback: true } => IslandContent.Media,
         _ => IslandContent.Clock,
     };
 
